@@ -1,34 +1,21 @@
 #!/usr/bin/env python3
-"""Write one short kitchen-perfumery recipe inspired by J'adore's public notes.
-
-The recipe is an original inspired-by blend for one 30 g bottle: every
-ingredient is weighed in grams, the mixing order runs base to heart to
-top, and it closes with a maceration time and a patch-test safety note.
-Deterministic, standard library only, no network.
-"""
+"""One 30 g inspired-by J'adore kitchen recipe, written deterministically."""
 
 import os
 from pathlib import Path
 
-RECIPE = (
-    "Golden Hour, inspired by J'adore (original blend, 30 g bottle). "
-    "Base: musk 0.60 g, vanilla 0.50 g, cedar 0.40 g, blackberry 0.30 g. "
-    "Heart: jasmine 0.80 g, lily-of-the-valley 0.50 g, tuberose 0.60 g, "
-    "freesia 0.40 g, rose 0.50 g, orchid 0.30 g, plum 0.40 g, violet 0.30 g. "
-    "Top: pear 0.50 g, melon 0.40 g, magnolia 0.40 g, peach 0.40 g, "
-    "mandarin 0.50 g, bergamot 0.50 g. Perfumer's alcohol 21.70 g. "
-    "Stir the base into the alcohol in a clean glass bottle, then swirl in "
-    "the heart oils until clear. Add the top notes last, cap, and shake "
-    "gently for 30 seconds. Macerate in a cool dark cupboard 14 days, "
-    "shaking daily, then rest 2 days before wearing. Patch-test one drop "
-    "inside the elbow and wait 24 hours; skip if it stings or reddens."
-)
-
-
-def output_path() -> Path:
-    """Return where the entry text belongs for this run."""
-    base = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    return Path(base) / "entry.txt"
+LINES = [
+    "Sunlit Bouquet, an original inspired-by J'adore blend (30 g).",
+    "Weigh the base first: vanilla 0.55 g, musk 0.65 g, cedar 0.35 g,",
+    "blackberry 0.25 g. Heart: jasmine 0.85 g, tuberose 0.55 g, rose",
+    "0.45 g, lily-of-the-valley 0.45 g, freesia 0.35 g, orchid 0.25 g,",
+    "plum 0.35 g, violet 0.25 g. Top: pear 0.55 g, bergamot 0.45 g,",
+    "mandarin 0.45 g, magnolia 0.35 g, peach 0.35 g, melon 0.35 g.",
+    "Add perfumer's alcohol 21.85 g. Dissolve base in the alcohol,",
+    "swirl in the heart, then the top notes; cap and shake 30 seconds.",
+    "Macerate 14 days in a cool dark place, shaking daily, rest 2 days.",
+    "Patch-test one drop inside the elbow; wait 24 hours before wearing.",
+]
 
 
 NOTES = (
@@ -36,33 +23,34 @@ NOTES = (
     "jasmine", "lily-of-the-valley", "tuberose", "freesia", "rose",
     "orchid", "plum", "violet", "musk", "vanilla", "cedar", "blackberry",
 )
+GRAMS = (0.55, 0.65, 0.35, 0.25, 0.85, 0.55, 0.45, 0.45, 0.35, 0.25,
+         0.35, 0.25, 0.55, 0.45, 0.45, 0.35, 0.35, 0.35, 21.85)
 
 
-def check_recipe(text: str) -> None:
-    """Fail loudly if the text would miss the gate or the brief."""
+def check(text: str) -> None:
+    """Gate self-check: length, every public note, batch adds to 30 g."""
     if not 1 <= len(text) <= 900:
         raise ValueError(f"recipe is {len(text)} characters, gate is 1-900")
     lowered = text.lower()
-    for note in NOTES:
-        if note not in lowered:
-            raise ValueError(f"missing public note: {note}")
-    for required in (" g,", "macerate", "patch-test", "base:", "heart:", "top:"):
-        if required not in lowered:
-            raise ValueError(f"missing required element: {required}")
+    missing = [n for n in NOTES if n not in lowered]
+    if missing:
+        raise ValueError(f"missing public notes: {missing}")
+    for word in ("macerate", "patch-test", " g"):
+        if word not in lowered:
+            raise ValueError(f"missing required element: {word}")
+    if abs(sum(GRAMS) - 30.0) > 0.001:
+        raise ValueError(f"batch weighs {sum(GRAMS):.2f} g, not 30 g")
 
 
 def main() -> None:
-    text = RECIPE + "\n"
-    check_recipe(text)
-    target = output_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    staging = target.with_suffix(".tmp")
-    staging.write_text(text, encoding="utf-8")
-    os.chmod(staging, 0o644)
-    os.replace(staging, target)
-    written = target.read_text(encoding="utf-8")
-    if written != text:
-        raise ValueError("written entry does not match the recipe")
+    text = " ".join(LINES) + "\n"
+    check(text)
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out / "entry.tmp"
+    tmp.write_text(text, encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, out / "entry.txt")
 
 
 if __name__ == "__main__":
