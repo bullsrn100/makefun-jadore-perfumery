@@ -11,7 +11,7 @@ LINES = [
     "0.45 g, lily-of-the-valley 0.45 g, freesia 0.35 g, orchid 0.25 g,",
     "plum 0.35 g, violet 0.25 g. Top: pear 0.55 g, bergamot 0.45 g,",
     "mandarin 0.45 g, magnolia 0.35 g, peach 0.35 g, melon 0.35 g.",
-    "Add perfumer's alcohol 21.85 g. Dissolve base in the alcohol,",
+    "Add perfumer's alcohol 22.20 g. Dissolve base in the alcohol,",
     "swirl in the heart, then the top notes; cap and shake 30 seconds.",
     "Macerate 14 days in a cool dark place, shaking daily, rest 2 days.",
     "Patch-test one drop inside the elbow; wait 24 hours before wearing.",
@@ -24,7 +24,7 @@ NOTES = (
     "orchid", "plum", "violet", "musk", "vanilla", "cedar", "blackberry",
 )
 GRAMS = (0.55, 0.65, 0.35, 0.25, 0.85, 0.55, 0.45, 0.45, 0.35, 0.25,
-         0.35, 0.25, 0.55, 0.45, 0.45, 0.35, 0.35, 0.35, 21.85)
+         0.35, 0.25, 0.55, 0.45, 0.45, 0.35, 0.35, 0.35, 22.20)
 
 
 def check(text: str) -> None:
